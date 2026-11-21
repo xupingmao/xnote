@@ -109,6 +109,11 @@ class TerminalApiTest(test_base.BaseTestCase):
         # 页面由 LoadInnerToolHandler 渲染，验证不报错即可
         self.check_200("/tools/terminal")
 
+    def test_develop_page_entry(self):
+        # 开发者工具宫格应提供终端入口
+        from xnote_handlers.config._develop_config import DEVELOPER_APPS
+        self.assertTrue(any(app.url == "/tools/terminal" for app in DEVELOPER_APPS))
+
     def test_session_manager(self):
         from xnote_handlers.tools.terminal import get_session_manager
         manager = get_session_manager()
