@@ -138,8 +138,8 @@ xnote.createUploaderEx = function(req) {
         threads: 1,
         // 是否保留header信息
         preserveHeaders: true,
-        // 默认压缩是开启的
-        // compress: {}
+        // 关闭 WebUploader 默认压缩（1600x1600/quality90），统一上传原图
+        compress: null
     });
 
     uploader.on('uploadBeforeSend', function(object, data, headers) {
