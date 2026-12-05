@@ -16,6 +16,7 @@ from ._tag_select import TagSelect
 from ._switch import Switch
 from ._image import Image
 from ._metric_card import MetricCard
+from ._metric_card_lite import MetricCardLite
 from ._pagination import Pagination
 from .tree import Tree, TreeNode
 from .more_actions import MoreActionsMenu, MenuItem

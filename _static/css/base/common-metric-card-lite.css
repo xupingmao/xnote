@@ -1,0 +1,94 @@
+/**
+ * 简洁版指标卡样式（xnote/webui/_metric_card_lite.py）
+ *
+ * DOM 结构（有 href 时根节点为 <a>，否则为 <div>）:
+ *   <a class="x-metric-lite metric-tone-primary metric-lite-clickable" href="...">
+ *       <span class="metric-lite-title">标题</span>
+ *       <span class="metric-lite-value">1280</span>
+ *   </a>
+ *
+ * 只展示标题 + 数值，紧凑排版，移动端一行 4 张。
+ * 组件自身不设置外边距；布局与间距由调用方决定。
+ * 配色统一走 --x-* 变量并提供回退值（默认主题不加载 theme-*.css）。
+ */
+
+/* 配套栅格容器：flex 四等分，移动端也能一行 4 张；
+ * gap 只作用于相邻项之间，容器边缘无多余空白。 */
+.metric-lite-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.metric-lite-grid > .metric-lite-col {
+    flex: 1 1 calc(25% - 6px);
+    min-width: 0;
+}
+
+.x-metric-lite {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 4px;
+    border: 1px solid var(--x-border, #e4e9f0);
+    border-radius: 6px;
+    background-color: var(--x-surface, #ffffff);
+    color: var(--x-text, #1f2937);
+    text-align: center;
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.x-metric-lite.metric-lite-clickable {
+    cursor: pointer;
+}
+
+.x-metric-lite.metric-lite-clickable:hover {
+    border-color: var(--x-primary, #2563eb);
+}
+
+.x-metric-lite .metric-lite-title,
+.x-metric-lite .metric-lite-value {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.x-metric-lite .metric-lite-title {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--x-text-2, #5b6775);
+}
+
+.x-metric-lite .metric-lite-value {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--x-text, #1f2937);
+}
+
+.x-metric-lite.metric-tone-primary .metric-lite-value {
+    color: var(--x-primary, #2563eb);
+}
+
+.x-metric-lite.metric-tone-success .metric-lite-value {
+    color: var(--x-success, #16a34a);
+}
+
+.x-metric-lite.metric-tone-warn .metric-lite-value {
+    color: var(--x-warn, #b45309);
+}
+
+.x-metric-lite.metric-tone-danger .metric-lite-value {
+    color: var(--x-danger, #dc2626);
+}
+
+.x-metric-lite.metric-tone-purple .metric-lite-value {
+    color: var(--x-purple, #7c3aed);
+}

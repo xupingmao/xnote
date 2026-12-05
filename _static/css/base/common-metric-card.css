@@ -7,20 +7,47 @@
  *       <div class="metric-body">
  *           <div class="metric-title">标题</div>
  *           <div class="metric-value-row"><span class="metric-value">值</span><span class="metric-unit">单位</span></div>
- *           <div class="metric-trend metric-trend-up">↑ +12.5%</div>
- *           <div class="metric-description">说明</div>
- *           <a class="metric-link" href="...">查看详情</a>
+ *           <div class="metric-footer">
+ *               <span class="metric-trend metric-trend-up">↑ +12.5%</span>
+ *               <span class="metric-description">说明</span>
+ *               <a class="metric-link" href="...">查看详情</a>
+ *           </div>
  *       </div>
  *   </div>
  *
+ * 布局用 flex: 图标与内容水平排列并垂直居中，上下留白自动一致。
+ * 卡片宽度由外层栅格列决定(width:100% 填充)，栅格列用百分比宽度(可被拉伸)
+ * + min-width(不可被挤压)，窄屏时列自动换行。
+ * 卡片最小高度 122px，文字过长一律省略号裁剪。
  * 配色统一走 --x-* 变量并提供回退值（默认主题不加载 theme-*.css）。
+ *
+ * 组件自身不设置任何外边距(margin:0)，与外部内容的间距由调用方按布局决定。
+ * 栅格用 flex + gap 排版：gap 只作用于相邻项之间，不会在容器边缘产生多余空白，
+ * 末行无需负 margin 抵消。
  */
+
+/* 指标卡栅格：只负责卡片排列，不设置外边距。
+ * 行距/列距统一用 gap（每行 4 张，3 个间隔共 36px，摊到每列 9px）。 */
+.metric-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* 指标卡栅格列：flex-basis 覆盖 col-md-3 的 width；
+ * min-width 保证不被挤压，窄屏时自动换行。 */
+.metric-grid > .metric-grid-col {
+    flex: 0 0 calc(25% - 9px);
+    min-width: 240px;
+}
 
 .x-metric-card {
     display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    min-height: 96px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 122px;
+    overflow: hidden;
     box-sizing: border-box;
     border: 1px solid var(--x-border, #e4e9f0);
     border-radius: 6px;
@@ -30,6 +57,7 @@
 
 .x-metric-card .metric-icon {
     flex: 0 0 auto;
+    align-self: flex-start;
     width: 40px;
     height: 40px;
     line-height: 40px;
@@ -65,6 +93,16 @@
     min-width: 0;
 }
 
+/* 所有文字单行显示, 过长用省略号裁剪, 不再撑开卡片 */
+.x-metric-card .metric-title,
+.x-metric-card .metric-value-row,
+.x-metric-card .metric-footer {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .x-metric-card .metric-title {
     font-size: 14px;
     line-height: 20px;
@@ -72,10 +110,8 @@
 }
 
 .x-metric-card .metric-value-row {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
     margin-top: 4px;
+    line-height: 36px;
 }
 
 .x-metric-card .metric-value {
@@ -86,18 +122,36 @@
 }
 
 .x-metric-card .metric-unit {
+    margin-left: 4px;
     font-size: 14px;
     line-height: 20px;
     color: var(--x-text-3, #8b96a5);
 }
 
-.x-metric-card .metric-trend {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+/* 趋势/说明/链接同一行，链接不再独占 block 行导致卡片底部溢出 */
+.x-metric-card .metric-footer {
     margin-top: 4px;
-    font-size: 13px;
     line-height: 18px;
+}
+
+.x-metric-card .metric-trend {
+    font-size: 13px;
+}
+
+.x-metric-card .metric-trend-arrow {
+    margin-right: 4px;
+}
+
+.x-metric-card .metric-description {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--x-text-3, #8b96a5);
+}
+
+.x-metric-card .metric-link {
+    margin-left: 8px;
+    font-size: 13px;
+    color: var(--x-primary, #2563eb);
 }
 
 .x-metric-card .metric-trend-up {
@@ -110,32 +164,4 @@
 
 .x-metric-card .metric-trend-flat {
     color: var(--x-text-3, #8b96a5);
-}
-
-.x-metric-card .metric-description {
-    margin-top: 4px;
-    font-size: 12px;
-    line-height: 18px;
-    color: var(--x-text-3, #8b96a5);
-}
-
-.x-metric-card .metric-link {
-    display: inline-block;
-    margin-top: 8px;
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--x-primary, #2563eb);
-}
-
-@media screen and (max-width: 600px) {
-    .x-metric-card {
-        gap: 8px;
-    }
-
-    .x-metric-card .metric-icon {
-        width: 32px;
-        height: 32px;
-        line-height: 32px;
-        font-size: 16px;
-    }
 }

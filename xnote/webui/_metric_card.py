@@ -43,14 +43,18 @@ class MetricCard(BaseComponent):
             <span class="metric-value">{{item.value}}</span>
             {% if item.unit %}<span class="metric-unit">{{item.unit}}</span>{% end %}
         </div>
-        {% if item.trend_label %}
-        <div class="metric-trend metric-trend-{{item.trend_direction}}">
-            {% if item.trend_arrow %}<span class="metric-trend-arrow">{{item.trend_arrow}}</span>{% end %}
-            <span>{{item.trend_label}}</span>
+        {% if item.trend_label or item.description or item.href %}
+        <div class="metric-footer">
+            {% if item.trend_label %}
+            <span class="metric-trend metric-trend-{{item.trend_direction}}">
+                {% if item.trend_arrow %}<span class="metric-trend-arrow">{{item.trend_arrow}}</span>{% end %}
+                <span>{{item.trend_label}}</span>
+            </span>
+            {% end %}
+            {% if item.description %}<span class="metric-description">{{item.description}}</span>{% end %}
+            {% if item.href %}<a class="metric-link" href="{{item.href}}">{{item.link_label}}</a>{% end %}
         </div>
         {% end %}
-        {% if item.description %}<div class="metric-description">{{item.description}}</div>{% end %}
-        {% if item.href %}<a class="metric-link" href="{{item.href}}">{{item.link_label}}</a>{% end %}
     </div>
 </div>""", name="xnote.webui.metric_card")
 
