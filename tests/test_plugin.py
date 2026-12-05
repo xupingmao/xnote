@@ -15,7 +15,7 @@ from xnote.core import xconfig
 from xnote.core import xtables
 from xutils import fsutil
 from xnote_handlers.plugin.dao import add_visit_log, delete_visit_log
-from xnote.plugin import load_plugin_file
+from xnote.plugin import BasePluginV2, BaseRouterPlugin, load_plugin_file
 from xnote.plugin import db as plugin_db
 
 app          = test_base.init()
@@ -63,6 +63,35 @@ class TestMain(BaseTestCase):
         # 未命中任何路由时展示兜底视图
         body = self.request_app("/examples/router").data.decode("utf-8")
         self.assertIn("DefaultView", body)
+
+    def test_router_plugin_handlers_are_class_scoped(self):
+        # handlers 是类属性, 但每个子类自动拥有独立列表, 子类无需声明 handlers = []
+        class View(BasePluginV2):
+            pass
+
+        class RouterA(BaseRouterPlugin):
+            def on_init(self, context=None):
+                self.add_handler("a", View)
+
+        class RouterB(BaseRouterPlugin):
+            def on_init(self, context=None):
+                self.add_handler("b", View)
+
+        self.assertIsNot(RouterA.handlers, RouterB.handlers)
+        self.assertIsNot(RouterA.handlers, BaseRouterPlugin.handlers)
+
+        first = RouterA()
+        first.on_init()
+        second = RouterA()
+        second.on_init()
+
+        # 同子类的实例共享类路由表, 重复 on_init 不会重复注册
+        self.assertIs(first.handlers, second.handlers)
+        self.assertEqual([item.pattern for item in first.handlers], ["a"])
+
+        # 注册到一个子类不影响其它子类和基类
+        self.assertEqual(RouterB.handlers, [])
+        self.assertEqual(BaseRouterPlugin.handlers, [])
 
     def test_tag_example(self):
         # Tag 示例页展示新增的浅红/浅紫标签

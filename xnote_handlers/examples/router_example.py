@@ -47,8 +47,6 @@ class RouterDemoPlugin(BaseRouterPlugin):
     """演示用的路由插件: 通过 action 参数把请求分发到不同的子视图"""
 
     title = "路由插件示例"
-    # 每个路由插件子类定义自己的路由表, 避免多个子类共享基类的列表
-    handlers = []
 
     def on_init(self, context: Optional[PluginContext] = None):
         self.add_handler(r"hello", HelloView)

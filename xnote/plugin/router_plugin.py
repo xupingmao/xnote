@@ -39,10 +39,15 @@ class BaseRouterPlugin(BasePluginV2):
 
     # 所有路由都未命中时使用的兜底插件类
     default_handler: Type[BasePluginV2] = _HelpHandler
-    # 路由表, 注意子类会共享基类的这个列表, 子类应定义自己的 handlers = []
+    # 路由表是类属性: 插件加载时 on_init 注册到类, 后续渲染实例共享同一份路由
     handlers: List[_PluginInfo] = []
     # 路由参数名
     route_param_name = "action"
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+        # 每个子类自动获得独立的路由表, 子类无需手动声明 handlers = []
+        cls.handlers = []
 
     @classmethod
     def add_handler(cls, pattern: str, plugin_class: Type[BasePluginV2]):
@@ -70,7 +75,6 @@ class ExampleRouterPlugin(BaseRouterPlugin):
 
     require_admin = True
     title = "路由插件示例"
-    handlers = []  # 避免与基类共享路由表
 
     def on_init(self, context: Optional[PluginContext] = None):
         self.add_handler(r"hello", _HelloHandler)

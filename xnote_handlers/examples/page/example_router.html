@@ -13,13 +13,12 @@ class HelloView(BasePluginV2):
         self.writetext("hello")
 
 class RouterDemoPlugin(BaseRouterPlugin):
-    # 每个路由插件子类定义自己的路由表
-    handlers = []
     # 未命中路由时使用的兜底视图
     default_handler = DefaultView
 
     def on_init(self, context=None):
         # 注册路由: 正则 pattern -> 子视图插件类, 使用 re.match 前缀匹配
+        # 路由表是类属性, 每个子类自动拥有独立列表, 无需手动声明 handlers = []
         self.add_handler(r"hello", HelloView)
         self.add_handler(r"search.*", SearchView)
         self.default_handler = DefaultView
