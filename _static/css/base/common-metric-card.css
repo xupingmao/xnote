@@ -1,0 +1,141 @@
+/**
+ * 指标卡组件样式（xnote/webui/_metric_card.py）
+ *
+ * DOM 结构:
+ *   <div class="x-metric-card p-4 metric-tone-primary" data-trend="up">
+ *       <span class="metric-icon"><i class="fa ..."></i></span>
+ *       <div class="metric-body">
+ *           <div class="metric-title">标题</div>
+ *           <div class="metric-value-row"><span class="metric-value">值</span><span class="metric-unit">单位</span></div>
+ *           <div class="metric-trend metric-trend-up">↑ +12.5%</div>
+ *           <div class="metric-description">说明</div>
+ *           <a class="metric-link" href="...">查看详情</a>
+ *       </div>
+ *   </div>
+ *
+ * 配色统一走 --x-* 变量并提供回退值（默认主题不加载 theme-*.css）。
+ */
+
+.x-metric-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-height: 96px;
+    box-sizing: border-box;
+    border: 1px solid var(--x-border, #e4e9f0);
+    border-radius: 6px;
+    background-color: var(--x-surface, #ffffff);
+    box-shadow: var(--x-shadow, 0 1px 3px rgba(16, 24, 40, 0.08));
+}
+
+.x-metric-card .metric-icon {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    border-radius: 6px;
+    font-size: 18px;
+    color: var(--x-primary, #2563eb);
+    background-color: var(--x-info-soft, #e8f1fe);
+}
+
+.x-metric-card.metric-tone-success .metric-icon {
+    color: var(--x-success, #16a34a);
+    background-color: var(--x-success-soft, #e7f7ed);
+}
+
+.x-metric-card.metric-tone-warn .metric-icon {
+    color: var(--x-warn, #b45309);
+    background-color: var(--x-warn-soft, #fdf3e3);
+}
+
+.x-metric-card.metric-tone-danger .metric-icon {
+    color: var(--x-danger, #dc2626);
+    background-color: var(--x-danger-soft, #fdeceb);
+}
+
+.x-metric-card.metric-tone-purple .metric-icon {
+    color: var(--x-purple, #7c3aed);
+    background-color: var(--x-purple-soft, #f2ebfe);
+}
+
+.x-metric-card .metric-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.x-metric-card .metric-title {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--x-text-2, #5b6775);
+}
+
+.x-metric-card .metric-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.x-metric-card .metric-value {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 36px;
+    color: var(--x-text, #1f2937);
+}
+
+.x-metric-card .metric-unit {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--x-text-3, #8b96a5);
+}
+
+.x-metric-card .metric-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.x-metric-card .metric-trend-up {
+    color: var(--x-success, #16a34a);
+}
+
+.x-metric-card .metric-trend-down {
+    color: var(--x-danger, #dc2626);
+}
+
+.x-metric-card .metric-trend-flat {
+    color: var(--x-text-3, #8b96a5);
+}
+
+.x-metric-card .metric-description {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--x-text-3, #8b96a5);
+}
+
+.x-metric-card .metric-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--x-primary, #2563eb);
+}
+
+@media screen and (max-width: 600px) {
+    .x-metric-card {
+        gap: 8px;
+    }
+
+    .x-metric-card .metric-icon {
+        width: 32px;
+        height: 32px;
+        line-height: 32px;
+        font-size: 16px;
+    }
+}

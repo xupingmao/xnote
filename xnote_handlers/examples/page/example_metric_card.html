@@ -1,0 +1,45 @@
+{% extends base %}
+
+{% block body %}
+
+{% include examples/component/example_nav.html %}
+
+<h3 class="card-title">
+    <span>基础用法</span>
+    <button class="btn link-style" onclick="xnote.showCode(this);" data-code-id="metric-code-basic">展示代码</button>
+</h3>
+<div class="card">
+    <pre id="metric-code-basic" class="marked-code hide">{{code_basic}}</pre>
+    <div class="row">
+        <div class="col-md-3 px-2">{% render card_basic %}</div>
+    </div>
+</div>
+
+<h3 class="card-title">
+    <span>趋势与强调色</span>
+    <button class="btn link-style" onclick="xnote.showCode(this);" data-code-id="metric-code-trend">展示代码</button>
+</h3>
+<div class="card">
+    <pre id="metric-code-trend" class="marked-code hide">{{code_trend}}</pre>
+    <div class="row">
+        <div class="col-md-3 px-2">{% render card_income %}</div>
+        <div class="col-md-3 px-2">{% render card_refund %}</div>
+        <div class="col-md-3 px-2">{% render card_product %}</div>
+    </div>
+</div>
+
+<h3 class="card-title">
+    <span>链接、预警色与无强调色</span>
+    <button class="btn link-style" onclick="xnote.showCode(this);" data-code-id="metric-code-link">展示代码</button>
+</h3>
+<div class="card">
+    <pre id="metric-code-link" class="marked-code hide">{{code_link}}</pre>
+    <div class="row">
+        <div class="col-md-3 px-2">{% render card_warn %}</div>
+        <div class="col-md-3 px-2">{% render card_plain %}</div>
+    </div>
+</div>
+
+{% include examples/page/example_script.html %}
+
+{% end %}

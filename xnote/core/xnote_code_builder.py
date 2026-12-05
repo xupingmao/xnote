@@ -157,6 +157,7 @@ def build_app_css():
         builder.append("./_static/css/base/common-calendar.css")
         builder.append("./_static/css/base/common-upload.css")
         builder.append("./_static/css/base/common-card.css")
+        builder.append("./_static/css/base/common-metric-card.css")
 
         # 工具类放在后面
         builder.append("./_static/css/base/common-spacing.css")

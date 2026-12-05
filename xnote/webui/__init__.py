@@ -15,6 +15,7 @@ from ._list import ListView, ListViewItem, ListItem, ListViewDropdown, ListViewS
 from ._tag_select import TagSelect
 from ._switch import Switch
 from ._image import Image
+from ._metric_card import MetricCard
 from ._pagination import Pagination
 from .tree import Tree, TreeNode
 from .more_actions import MoreActionsMenu, MenuItem
