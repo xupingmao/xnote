@@ -18,6 +18,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    /* 放在 flex/inline-block 父容器里时，flex item 默认按内容收缩(width:auto)，
+     * 不会撑满父容器；显式 100% 保证四等分始终基于可用宽度计算。 */
+    width: 100%;
 }
 
 .metric-lite-grid > .metric-lite-col {
