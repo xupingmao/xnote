@@ -31,7 +31,7 @@
 - 组件最外层margin设置为0，由调用方设置margin
 - 块级 flex 容器（`display:flex`）要显式设置 `width:100%`：`width:auto` 只在普通块级父容器里才会撑满；一旦它本身是 flex item，或父容器是 `inline-block`，就会按内容收缩（shrink-to-fit），导致内部卡片挤在左侧、布局错位。
 - 改动css文件后必须重建产物 `python -c "import sys; sys.path.insert(0,'.'); from xnote.core import xnote_code_builder as b; b.build_app_css()"`，否则页面读到的还是旧的 `app.build.css`。
-
+- css命名参考bootstrap风格，使用`{前缀}-{修饰}`，比如 `btn-primary`, `btn-secondary`
 
 ### 提交代码规范
 - **不要自行提交 git commit**：仅在用户明确要求提交时才执行 `git commit`（例如用户说"提交代码"）。其余情况下只修改工作区文件，不要主动 `git add` / `git commit`，把提交时机交给用户。
