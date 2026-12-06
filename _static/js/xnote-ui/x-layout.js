@@ -91,6 +91,10 @@ xnote.layout.initAutoResizeTextarea = function(selector) {
         // rows（未设置 rows 时是浏览器默认行数）渲染出的高度作为最小高度，避免变矮
         var minHeight = $elem.height();
         if (minHeight > 0) {
+            if (minHeight < 50) {
+                // textarea至少50px高度
+                minHeight = 50;
+            }
             $elem.css('min-height', minHeight + 'px');
         }
 

@@ -73,6 +73,7 @@ input[readonly] {
     min-height: 50px;
     max-height: 200px;
     width: 100%;
+    max-width: 600px;
 }
 
 .form-body {

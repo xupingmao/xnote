@@ -244,7 +244,8 @@ class TableHead:
             if width > max_width:
                 max_width = width
         
-        width_px = int(max_width * CHAR_WIDTH) # 半角宽度, 字符+间距
+        padding = 16
+        width_px = int(max_width * CHAR_WIDTH) + padding # 半角宽度, 字符+间距
         if width_px >= 300:
             self.min_width = "300px"
         else:
