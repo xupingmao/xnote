@@ -293,7 +293,7 @@ table td {
     border-color: var(--x-border);
 }
 
-.table tr:hover, .hover-tr:hover, .hover-tr:hover td {
+.table tr:hover, .tr-hover:hover, .tr-hover:hover td {
     background-color: var(--x-info-soft);
 }
 

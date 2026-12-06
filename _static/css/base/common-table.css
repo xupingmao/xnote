@@ -42,12 +42,12 @@
     width: 50px;
 }
 
-.hover-tr:hover td {
+.tr-hover:hover td {
     /* td的背景不展示才能让tr的背景展示出来 */
     background: none;
 }
 
-.hover-tr:hover {
+.tr-hover:hover {
     background-color: #eee;
 }
 
@@ -110,16 +110,40 @@
     min-width: 100px;
 }
 
-/* 表格操作列的按钮/链接间距 */
-.table-action-cell {
+/* 操作列横向滚动时固定在右侧，需要有行背景才能盖住下方滚动的单元格 */
+.table-action-sticky tr {
+    background-color: var(--x-surface, #ffffff);
+}
+
+.td-action, .th-action {
+    position: sticky;
+    right: 0;
+    box-shadow: -2px 0 4px rgba(0, 0, 0, 0.08);
+}
+
+.td-action {
+    z-index: 1;
+    background-color: inherit;
     white-space: nowrap;
 }
 
-.table-action-cell > * {
+.th-action {
+    z-index: 2;
+    background-color: var(--x-surface-2, #eeeeee);
+}
+
+/* 行 hover 时操作列跟随行背景色，避免露出下方单元格 */
+tr.tr-hover:hover .td-action {
+    background-color: inherit;
+}
+
+/* 表格操作列的按钮/链接间距 */
+
+.td-action > * {
     margin-right: 8px;
 }
 
-.table-action-cell > *:last-child {
+.td-action > *:last-child {
     margin-right: 0;
 }
 

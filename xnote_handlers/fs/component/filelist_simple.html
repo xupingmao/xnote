@@ -11,7 +11,7 @@
     {% for fpath in pathlist %}
         {% set fname = os.path.basename(fpath) %}
         {% set display_name = fsutil.get_display_name(fpath, dirname) %}
-        <tr class="hover-tr">
+        <tr class="tr-hover">
             <td class="option-name"><a href="{{fsutil.get_webpath(fpath)}}">{{display_name}}</a></td>
             <td class="option-td">
                 {{xutils.get_file_size(fpath, format=True)}}

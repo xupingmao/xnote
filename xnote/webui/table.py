@@ -459,7 +459,7 @@ class DataTable(BaseComponent):
         for head in self.heads:
             parts.append('<th style="%s">%s</th>' % (_escape(head.get_style()), _escape(head.title)))
         if len(self.actions) > 0:
-            parts.append('<th style="%s">操作</th>' % _escape(self.action_head.get_style()))
+            parts.append('<th class="th-action" style="%s">操作</th>' % _escape(self.action_head.get_style()))
         return "\n".join(parts)
 
     def render_rows_html(self) -> str:
@@ -471,8 +471,8 @@ class DataTable(BaseComponent):
                 cells.append(head.render_cell(row))
             if len(self.actions) > 0:
                 action_html = "".join(action.render_cell(row) for action in self.actions)
-                cells.append('<td class="table-action-cell">%s</td>' % action_html)
-            parts.append('<tr class="hover-tr">%s</tr>' % "".join(cells))
+                cells.append('<td class="td-action">%s</td>' % action_html)
+            parts.append('<tr class="tr-hover">%s</tr>' % "".join(cells))
         return "\n".join(parts)
 
     def render(self) -> bytes:

@@ -127,7 +127,7 @@ class DbScanHandler:
             <th><div class="float-right">操作</div></th>
         </tr>
         {% for item in result %}
-            <tr class="hover-tr">
+            <tr class="tr-hover">
                 <td style="width:20%">{{item.key}}</td>
                 <td style="width:60%">{{item.valueShort}}</td>
                 <td style="width:20%">
