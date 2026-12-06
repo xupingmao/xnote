@@ -2,23 +2,39 @@
 
 ## 编程规范
 
+### 通用规范
+
 - 简单原则：如果满足需求目标有多个方案，优先选择简单的方案
 - 职责单一原则：一个方法不要做多件事情
 - 分层原则：按照view/biz/dao三层分层，简单场景可以直接view/dao两层
 - 可自动化：开发完一个功能后，需要补充对应的自动化测试脚本并且测试通过
-- 页面默认带标题栏：每个页面（页面 handler / 模板）默认都应在页面顶部渲染标题栏，统一使用公共组件 `common/title/base_title.html`（`{% include common/title/base_title.html %}`），通过 `kw.title` / `kw.parent_link` / `kw.right_link` / `kw.back_url` 控制内容。不要在业务模板里自己手写页面级标题栏 DOM 替代它；若页面内另有业务相关的工具条（如 chatbot 移动端的「☰ 会话」切换 + 当前会话标题），保留在原位置即可，不要为了套用标题栏而改动原有交互。标题文本所在 `<span>` 的 `id` 固定为 `chat-mobile-title`，后端可通过 `update_text` 命令同步更新移动端标题。
-- 前端弹窗：alert/confirm/prompt 统一使用 `xnote` 模块的函数（`xnote.alert` / `xnote.confirm` / `xnote.prompt` / `xnote.toast`，定义于 `static/js/xnote-ui/x-dialog.js`），**不要直接使用** `window.alert` / `window.confirm` / `window.prompt`。这些函数是回调式的（非返回值）：`xnote.confirm(msg, function (ok) { if (ok) {...} })`，其中 `ok === true` 表示确认；`xnote.prompt(title, defaultValue, callback)` 在 `callback(newValue)` 中拿结果；无 layer 时内部才会回退到原生实现。
+
+### 后端规范
+
 - 字符串格式化：优先使用 **f-string**（如 `f"hello {name}"`）；`%` 格式化与 `str.format()` 是旧用法，**新代码不推荐**。日志/异常中需要延迟格式化时才允许用 `%`（如 `logging.warning("count=%s", count)`）。
 - JSON 处理统一走 `xutils.jsonutil`：新代码**不要直接 `import json` 再调用 `json.dumps` / `json.loads`**，统一使用 `jsonutil.to_json(obj)` 序列化、`jsonutil.from_json(str)` 或 `jsonutil.parse_json_to_dict(str)` 反序列化（后者断言结果必须是 dict）。原因是 `to_json` 使用 `jsonutil.MyEncoder`，能安全转换 `datetime` / `date` / `bytes` / `UUID` 等特殊类型的字段（如把整条记录做成 JSON 快照时，`json.dumps` 遇到这些字段会抛 `TypeError`），同时统一了 `ensure_ascii=False` 与紧凑分隔符的行为，避免各模块产出的 JSON 格式不一致。反序列化失败时按业务降级处理（如返回 `{}`）并打日志，不要把解析异常抛给调用方。
 - 结构化对象优先：设计接口（函数/方法）的输入输出参数时，优先使用结构化的对象（自定义类，如 `XxxResult`/`XxxInfo`），而不是裸 `dict`。兼容 Python 3.6 不可用 `dataclass` 时，用普通类实现，并通过 `from_dict` / `to_dict` 与 JSON 互转；类的字段用类型注解明确标注。
+- 类型判断必须依赖显式标识：**不要根据 ID 数值范围（如 `id >= OFFSET`）来区分不同类型的数据**（例如笔记评论 vs 待办评论）。ID 一旦增长到超过预设区间就会误判，且区间偏移量只是存储换算手段、不代表真实类型。区分类型应依赖请求/记录上的**显式字段**（如评论的 `type`、列表的 `list_type` 等），由调用方在创建/查询时显式传入，后端据此路由。
+
+
+### 前端规范
+
+- 页面默认带标题栏：每个页面（页面 handler / 模板）默认都应在页面顶部渲染标题栏，统一使用公共组件 `common/title/base_title.html`（`{% include common/title/base_title.html %}`），通过 `kw.title` / `kw.parent_link` / `kw.right_link` / `kw.back_url` 控制内容。不要在业务模板里自己手写页面级标题栏 DOM 替代它；若页面内另有业务相关的工具条（如 chatbot 移动端的「☰ 会话」切换 + 当前会话标题），保留在原位置即可，不要为了套用标题栏而改动原有交互。标题文本所在 `<span>` 的 `id` 固定为 `chat-mobile-title`，后端可通过 `update_text` 命令同步更新移动端标题。
+- 前端弹窗：alert/confirm/prompt 统一使用 `xnote` 模块的函数（`xnote.alert` / `xnote.confirm` / `xnote.prompt` / `xnote.toast`，定义于 `static/js/xnote-ui/x-dialog.js`），**不要直接使用** `window.alert` / `window.confirm` / `window.prompt`。这些函数是回调式的（非返回值）：`xnote.confirm(msg, function (ok) { if (ok) {...} })`，其中 `ok === true` 表示确认；`xnote.prompt(title, defaultValue, callback)` 在 `callback(newValue)` 中拿结果；无 layer 时内部才会回退到原生实现。
 - 小模板内联：小于 20 行的 HTML 模板直接放在 Python 代码里，用 `xtemplate.render_text(text, template_name, **kw)` 渲染，不要单独建 `.html` 模板文件。大于 20 行的模板才放 `xnote_handlers/` 下单独的模板文件中。
 - webui 组件 CSS 放公共文件：`xnote/webui/` 下的组件是公共组件，其样式不要写在业务模块的 css 里，统一放到 `static/css/base/common-*.css`（例如下拉/更多操作菜单放 `common-dropdown.css`）。注意 `common-*.css` 经打包进入 `static/css/app.build.css`（全局加载），但若未重新执行构建脚本，本地开发可在使用组件的页面直接 `<link>` 该 `common-*.css` 使其立即生效。
-- **间距优先用内置工具类**：间距工具类（padding / margin）统一收在 `static/css/base/common-spacing.css`，不要散落到各组件 css。里面是 Tailwind 风格的一套：`p-`/`px-`/`py-`/`pt-`/`pr-`/`pb-`/`pl-` 与 `m-`/`mx-`/`my-`/`mt-`/`mr-`/`mb-`/`ml-`，刻度为 `n*4px`，另含 `mx-auto`/`ml-auto`/`mr-auto`/`my-auto`。写页面/组件的内外边距时**优先在 HTML 里组合这些类，不要再新造 `.padding-*`/`.margin-*` 之类的别名**（文件里保留的历史别名 `padding-sm`/`margin-top-md`/`top-offset-1` 等仅为兼容，新代码不要用）。取值遵守 `docs/code_style_css.md` 的 8px 栅格，即**用偶数档**（`px-2`=8px、`px-4`=16px、`px-6`=24px）；`p-1`(4px) 属半步、只用于紧凑组件微调，不用 `px-3`/`px-5`（12/20px 不在栅格上）。改动 `common-spacing.css` 后必须重建产物 `python -c "import sys; sys.path.insert(0,'.'); from xnote.core import xnote_code_builder as b; b.build_app_css()"`，否则页面读到的还是旧的 `app.build.css`。
+- **间距优先用内置工具类**：间距工具类（padding / margin）统一收在 `static/css/base/common-spacing.css`，不要散落到各组件 css。里面是 Tailwind 风格的一套：`p-`/`px-`/`py-`/`pt-`/`pr-`/`pb-`/`pl-` 与 `m-`/`mx-`/`my-`/`mt-`/`mr-`/`mb-`/`ml-`，刻度为 `n*4px`，另含 `mx-auto`/`ml-auto`/`mr-auto`/`my-auto`。写页面/组件的内外边距时**优先在 HTML 里组合这些类，不要再新造 `.padding-*`/`.margin-*` 之类的别名**（文件里保留的历史别名 `padding-sm`/`margin-top-md`/`top-offset-1` 等仅为兼容，新代码不要用）。取值遵守 `docs/code_style_css.md` 的 8px 栅格，即**用偶数档**（`px-2`=8px、`px-4`=16px、`px-6`=24px）；`p-1`(4px) 属半步、只用于紧凑组件微调，不用 `px-3`/`px-5`（12/20px 不在栅格上）。
 - webui 组件模块默认私有，统一由 `__init__.py` 对外暴露：`xnote/webui/` 下的组件模块**默认都是私有的**，新增/重构组件时，组件类必须在该包的 `xnote/webui/__init__.py` 里**显式导出**（如 `from ._tag_select import TagSelect`、`from ._list import ListView`），业务代码通过 `from xnote.webui import ...` 或更上层的 `xnote.plugin` 使用，**不要直接 import 内部模块路径**（如 `from xnote.webui._list import ListView`、`import xnote.webui._tag_select`）。模块名用下划线前缀（如 `_list.py` / `_pagination.py` / `_image.py` / `_tag_select.py`）表达私有模块；没有前缀的内部模块（如 `form.py` / `component.py`）同样视为内部模块，不对外直接 import。
+- 浅灰标签慎用：`TextTag(css_class="lightgray")`（背景 `#eee`，见 `_static/css/base/common-tag.css`）与列表行的 hover 背景同色（`.list-item:hover` 也是 `#eee`，见 `common-list.css`），**不要在有 hover 效果的组件上使用**（例如列表行 `ListViewItem` 的标签），否则 hover 时标签会“消失”。列表内的日期等元信息改用无背景的 `TextSpan(css_class="todo-time")` 之类的纯文本样式。
+- css定义里面不要使用复杂的css选择器规则，比如`.metric-grid > [class*="col-md-"]`，优先使用class选择器
+- css定义里面不要使用多类选择器，比如 `.a.b { ... }`，这样会触发权重计算规则，容易出现预期外的行为
+- 组件最外层margin设置为0，由调用方设置margin
+- 改动css文件后必须重建产物 `python -c "import sys; sys.path.insert(0,'.'); from xnote.core import xnote_code_builder as b; b.build_app_css()"`，否则页面读到的还是旧的 `app.build.css`。
+
+
+### 提交代码规范
 - **不要自行提交 git commit**：仅在用户明确要求提交时才执行 `git commit`（例如用户说"提交代码"）。其余情况下只修改工作区文件，不要主动 `git add` / `git commit`，把提交时机交给用户。
 - **提交代码必须带上 `config/version.txt`**：该文件用于标识版本（形如 `develop-2026.11.16`，测试/运行时会更新日期）。每次提交都要 `git add config/version.txt` 一并提交，不要因为它看起来像测试产生的文件就排除。
-- 浅灰标签慎用：`TextTag(css_class="lightgray")`（背景 `#eee`，见 `_static/css/base/common-tag.css`）与列表行的 hover 背景同色（`.list-item:hover` 也是 `#eee`，见 `common-list.css`），**不要在有 hover 效果的组件上使用**（例如列表行 `ListViewItem` 的标签），否则 hover 时标签会“消失”。列表内的日期等元信息改用无背景的 `TextSpan(css_class="todo-time")` 之类的纯文本样式。
-- 类型判断必须依赖显式标识：**不要根据 ID 数值范围（如 `id >= OFFSET`）来区分不同类型的数据**（例如笔记评论 vs 待办评论）。ID 一旦增长到超过预设区间就会误判，且区间偏移量只是存储换算手段、不代表真实类型。区分类型应依赖请求/记录上的**显式字段**（如评论的 `type`、列表的 `list_type` 等），由调用方在创建/查询时显式传入，后端据此路由。
 
 ## 测试规范
 
@@ -30,48 +46,48 @@
 - **接口位置**：笔记相关的后端 REST 接口统一放在 `xnote_handlers/note/note_api.py` 中，URL 路径统一使用 `/api/{version}/{module}/{method}` 形式（当前版本为 `v1`，例如获取笔记内容用 `/api/v1/note/content`），不要散落到 `note_view.py` 等页面 handler 里。所有模块的 REST 接口都要带版本号前缀（即 `/api/v1/{module}/{method}`），旧的 `/api/{module}/{method}`（无版本）已失效（直接 404）。
 - **成功判断**：前端（及测试）判断接口成功与否统一使用返回字段 `resp.success`（布尔值），不要使用 `resp.code == "success"`。`note_api.py` 中的接口统一通过 `webutil.SuccessResult` / `webutil.FailedResult` 返回，这两个方法已经同时设置 `success` 与 `code` 字段。
 
-## Quick start
+## 快速开始
 
 ```sh
 cp config/boot/boot.min.properties boot.local.properties
 python app.py --config boot.local.properties
 ```
 
-Open http://localhost:1234 ; admin/admin.
+打开 http://localhost:1234，账号/密码：admin/admin。
 
-## Run tests
+## 运行测试
 
 ```sh
-# all tests (updates config/version.txt, cleans testdata/)
+# 全部测试（会更新 config/version.txt、清理 testdata/）
 python scripts/run-test.py
 
-# focused targets (see scripts/run-test.py for full list)
-python scripts/run-test.py app      # handlers
-python scripts/run-test.py xutils   # xutils lib
-python scripts/run-test.py note     # note handlers
-python scripts/run-test.py xutils_db  # kv db layer
-python scripts/run-test.py xutils_sqldb  # sql db layer
+# 指定测试目标（完整列表见 scripts/run-test.py）
+python scripts/run-test.py app      # 处理器
+python scripts/run-test.py xutils   # xutils 库
+python scripts/run-test.py note     # 笔记处理器
+python scripts/run-test.py xutils_db  # kv 数据库层
+python scripts/run-test.py xutils_sqldb  # sql 数据库层
 
-# bypass runner (pytest directly)
+# 绕过运行器（直接调用 pytest）
 python -m pytest tests/test_app.py --doctest-modules --cov xnote_handlers --capture no
 ```
 
-Test runner always runs `doctest-modules` and `--cov`. It uses `config/boot/boot.test.properties` (data dir = `./testdata/`).
+测试运行器始终启用 `doctest-modules` 和 `--cov`。它使用 `config/boot/boot.test.properties`（数据目录 = `./testdata/`）。
 
-## Architecture
+## 架构
 
-| Layer | Directory | Role |
-|-------|-----------|------|
-| Entry | `app.py` / `main.py` | Delegates to `xnote.core.xnote_app.main()` |
-| Core framework | `xnote/core/` | Routing, config, auth, templates, DB lifecycle |
-| HTTP handlers | `xnote_handlers/` | All page & API handlers (note, fs, tools, plugins, system, etc.) |
-| WebUI components | `xnote/webui/` | Python UI component library (Pagination, ListView, Card, etc.) |
-| Utilities | `xutils/` | DB drivers, file I/O, text parsing, cache, date, etc. |
-| Config | `config/boot/` | Properties files; `boot.test.properties` for tests |
+| 层 | 目录 | 职责 |
+|----|------|------|
+| 入口 | `app.py` / `main.py` | 委托给 `xnote.core.xnote_app.main()` |
+| 核心框架 | `xnote/core/` | 路由、配置、鉴权、模板、数据库生命周期 |
+| HTTP 处理器 | `xnote_handlers/` | 所有页面与 API 处理器（笔记、文件系统、工具、插件、系统等） |
+| WebUI 组件 | `xnote/webui/` | Python UI 组件库（分页、列表视图、卡片等） |
+| 工具类 | `xutils/` | 数据库驱动、文件读写、文本解析、缓存、日期等 |
+| 配置 | `config/boot/` | properties 配置文件；测试用 `boot.test.properties` |
 
-## URL routing
+## URL 路由
 
-Module-level `xurls` tuple auto-discovers handlers:
+模块级的 `xurls` 元组会被自动发现并注册处理器：
 
 ```python
 xurls = (
@@ -79,13 +95,13 @@ xurls = (
 )
 ```
 
-`xmanager` auto-discovers all modules under `xnote_handlers/` reading `xurls`. URL path is derived from module path. No central route table.
+`xmanager` 会自动扫描 `xnote_handlers/` 下的所有模块并读取其中的 `xurls`。URL 路径由模块路径推导得出，没有集中的路由表。
 
 **每个 handler 的 `xurls` 只需在该 handler 所属模块里定义一次，不要再到包的 `__init__.py` 里 import 并重复声明。** xmanager 启动时会递归扫描 `xnote_handlers/` 下所有 `.py`，逐个 import 并读取模块自身的 `xurls` 注册路由，因此模块自身的 `xurls` 即会被自动发现。例如评论编辑表单 `/comment/form` 只在 `comment/comment_form.py` 中声明一次即可，无需在 `comment/__init__.py` 再加 `from .comment_form import CommentFormPlugin` 或重复写 `r"/comment/form", CommentFormPlugin,`；随手记编辑表单 `/message/form` 同样只声明在 `message/message_form.py`。若某 handler 模块需要复用包 `__init__.py` 中的模块级符号（如 `comment_form.py` 用 `COMMENT_TYPE` / `to_task_id`），确保 `__init__.py` 在 `os.listdir` 扫描顺序中先于该模块加载（`__init__.py` 与按字母序靠前的模块天然满足），或在模块顶层正常 `from . import ...` 即可。
 
-## Handler conventions
+## 处理器约定
 
-Handlers are classes with `GET(self)` / `POST(self)` etc. They use the webpy fork (`web`) for request/response. Return strings for HTML, return dict/list for JSON.
+处理器是带有 `GET(self)` / `POST(self)` 等方法的类。它们使用 webpy 分支（`web`）处理请求与响应。HTML 返回字符串，JSON 返回 dict/list。
 
 ```python
 class MyHandler:
@@ -93,9 +109,9 @@ class MyHandler:
         return xtemplate.render("path/to/template.html")
 ```
 
-## Template engine (custom tornado fork)
+## 模板引擎（定制的 tornado 分支）
 
-Key custom tags:
+主要自定义标签：
 
 ```
 {% init x = val %}      # globals()['x'] = val 仅当未定义时
@@ -106,7 +122,7 @@ Key custom tags:
 {% include path/to/file.html %}
 ```
 
-Component rendering pattern:
+组件渲染方式：
 ```html
 {% from xnote.webui import Pagination %}
 {% render Pagination(**globals()) %}
@@ -170,11 +186,11 @@ def search_todo(ctx: SearchContext, expression=None):
     ctx.tools.append(item)   # 聚合结果放 tools 桶
 ```
 
-## webui component framework (`xnote/webui/`)
+## webui 组件框架（`xnote/webui/`）
 
-Python-side UI components extend `BaseComponent` (`xnote/webui/base.py`), provide a `render()` method returning HTML string. In templates, import via `{% from xnote.webui import %}` and render via `{% render %}`.
+Python 侧的 UI 组件继承 `BaseComponent`（`xnote/webui/base.py`），提供返回 HTML 字符串的 `render()` 方法。模板中通过 `{% from xnote.webui import %}` 导入，通过 `{% render %}` 渲染。
 
-Available: `Pagination`, `ListView`, `Card`, `Table`, `Form`, `TabBox`, `Switch`, `Div`, `TextLink`, `ActionLink`, `Input`, `Textarea`, `Panel`, `BlockTitle`, `ActionButton`, `RawHtml`, `TextSpan`, `Checkbox`, etc.
+可用组件：`Pagination`、`ListView`、`Card`、`Table`、`Form`、`TabBox`、`Switch`、`Div`、`TextLink`、`ActionLink`、`Input`、`Textarea`、`Panel`、`BlockTitle`、`ActionButton`、`RawHtml`、`TextSpan`、`Checkbox` 等。
 
 > 组件模块的可见性：上文"webui 组件模块默认私有，统一由 `__init__.py` 对外暴露"约定要求——新增组件模块命名使用下划线前缀，比如`_list.py`，组件类必须先在 `xnote/webui/__init__.py` 中 `from .xxx import Yyy` 导出，业务侧再 `from xnote.webui import Yyy`（或 `xnote.plugin`）使用，严禁直接 import 内部模块路径（见编码规范）。
 
@@ -212,7 +228,7 @@ Available: `Pagination`, `ListView`, `Card`, `Table`, `Form`, `TabBox`, `Switch`
 - **布尔字段用 `add_switch`（开关）**：编辑表单里的二态字段（启用/禁用、是否公开等）用 `DataForm.add_switch(title=..., field=..., checked=...)`，不要退化成 `add_select` 的「是/否」下拉。开关组件（`Switch`）也可独立使用（`from xnote.plugin import Switch`），**值的唯一来源是它渲染的隐藏域**（默认开=`true`、关=`false`，可用 `on_value`/`off_value` 自定义），由 `x-switch.js` 在点击时同步；用隐藏域而不是原生 checkbox，是因为 DataForm 的 `formData()` 取 `.val()`，checkbox 未选中时仍会提交 `value`，无法表达关闭状态。服务端取值用 `webutil.get_argument_str(field, "false")`。案例见 `/examples/switch`。
 - 组件样式统一放 `static/css/base/common-*.css`（见上文"webui 组件 CSS 放公共文件"）。
 
-### 列表/CRUD 页面优先用 `ListView`（`BaseListPlugin`）
+### 列表/增删改查页面优先用 `ListView`（`BaseListPlugin`）
 
 **偏好**：列表、增删改查类页面优先用 `xnote/plugin/list_plugin.py` 的 `BaseListPlugin` + `xnote/webui` 的 `ListView`/`ListViewItem` 服务端渲染列表，不要手写 `.html` 模板 + 大量前端 JS 拼 DOM。参考 `xnote_handlers/todo/todo_view.py`（`ProjectListPlugin` / `TaskListPlugin`）。需要表格形态时才用 `BaseTablePlugin`（`xnote/plugin/table_plugin.py`）。
 
@@ -272,9 +288,9 @@ def build_send_commands(result: Any) -> List[webutil.CommandItem]:
 
 **JS 源文件注意**：`static/js/xnote-ui/x-init.js` 是带 JSDoc 的源码，`static/js/app.build.js` 是页面 `common/base_head.html` 实际加载的打包文件（已被 gitignore）。新增命令类型时需要**两处同步修改**。
 
-## Properties config
+## Properties 配置
 
-Custom `.properties` parser (`xutils.text_parser_properties.py`). Types declared as `key.type = bool|int`. Example:
+自定义的 `.properties` 解析器（`xutils.text_parser_properties.py`）。类型通过 `key.type = bool|int` 声明。示例：
 
 ```properties
 # name.type = bool | int | str
@@ -282,13 +298,13 @@ debug = false
 debug.type = bool
 ```
 
-**Never use `config/boot/boot.default.properties` directly** — code safe-guard prevents it.
+**绝对不要直接使用 `config/boot/boot.default.properties`** —— 代码里有安全守卫会阻止。
 
-## Key conventions
+## 重要约定
 
-- **Test env**: `tests/test_base.py` calls `xconfig.init()` with `boot.test.properties`, uses SqliteKV, auto-logs-in admin. Define test classes extending `test_base.BaseTestCase`.
-- **DB drivers**: sqlite (default, no deps), leveldbpy (Windows fallback), lmdb, mysql, ssdb. Minimal deps: `pip install -r config/requirements.min.txt` (just `six`).
-- **Code style**: PEP8 + `docs/code_style.md`. Handler naming: `XxxHandler`, DAO: `XxxDao`, 数据库模型(model): `XxxRecord`（**统一用 `Record` 后缀**，不要用 `DO`/`Model` 等后缀；历史遗留的 `MessageDO`/`NoteDO` 等属于旧风格，新代码请遵循 `XxxRecord` 约定）。
+- **测试环境**：`tests/test_base.py` 用 `boot.test.properties` 调用 `xconfig.init()`，使用 SqliteKV，并自动以 admin 登录。测试类继承 `test_base.BaseTestCase` 定义。
+- **数据库驱动**：sqlite（默认，无依赖）、leveldbpy（Windows 回退）、lmdb、mysql、ssdb。最小依赖：`pip install -r config/requirements.min.txt`（只有 `six`）。
+- **代码风格**：PEP8 + `docs/code_style.md`。 Handler naming: `XxxHandler`, DAO: `XxxDao`, 数据库模型(model): `XxxRecord`（**统一用 `Record` 后缀**，不要用 `DO`/`Model` 等后缀；历史遗留的 `MessageDO`/`NoteDO` 等属于旧风格，新代码请遵循 `XxxRecord` 约定）。
 - **数据库模型主键命名风格**：新表的**主键列名**统一用 `<实体名>_id` 形式（例如 `todo_task` 表主键用 `task_id`、`todo_project` 表主键用 `project_id`），**不要用泛化的 `id`**。建表时通过 `xtables.create_default_table_manager(table_name, pk_name="task_id", ...)` 的 `pk_name` 参数声明；模型类 `XxxRecord` 用 `self.task_id = 0` 声明字段，并在 `_ignore_save_fields = ["task_id"]` 排除（自增主键插入时由 DB 生成，不写）。DAO 的 `where` / `save.pop(...)` / 前端传参（`task_id`/`project_id`）与 JSON 返回字段全部对齐该命名。
 - **数据库时间字段**：时间字段统一使用 `bigint` 类型，保存**毫秒时间戳**（而不是 datetime 字符串），与 DB 无关、跨库一致；字段命名统一用 **`create_time` / `update_time`**（`ctime` / `mtime` 是旧用法，**新表不要再使用**）。写入用 `dateutil.timestamp_ms()`（返回 `int(time.time()*1000)`），展示用 `dateutil.format_millis(ms)`。建表时 `manager.add_column("create_time", "bigint", default_value=0, comment="创建时间(毫秒时间戳)")`，模型类 `self.create_time = 0`。参考 `chat_session` / `note_fragment`。历史遗留的 datetime 字符串时间字段（如有）按新旧约定共存于旧表，新表不要再引入。
 - **DAO 新增数据**：DAO 层新增记录**优先使用 `table.insert_record(record)`**（传入 `XxxRecord` 模型对象，内部调用 `record.to_save_dict()` 做字段过滤），**不建议直接使用 `table.insert(**save_dict)`** 手拼字典。仅当需要显式指定主键等特殊场景（例如从消息迁移、用 msg_id 作为 task_id）才直接用 `insert`，参考 `TodoDao.create_with_id`。
@@ -310,10 +326,10 @@ debug.type = bool
   ```
   原因是语法标注是语言的一部分，mypy / IDE / `typing.get_type_hints()` 都能直接读到，改签名时不会像注释那样被漏改而与实际代码脱节。存量代码里的注释式标注不必专门清理，但**改动到那段代码时顺手迁移成语法标注**。
 - **Python 兼容性**：运行环境兼容 `Python >= 3.6`，新增代码请勿使用 3.7+ 语法（例如 `from __future__ import annotations`、内置泛型 `dict[str, Any]`/`list[int]` 等），请使用 `typing` 中的 `List`/`Dict`/`Optional`/`Union` 等；函数签名注解（PEP 484）与类属性注解（PEP 526）均可用，且**类型必须用语法标注表达，不要写 `# type:` 注释式标注**（见上文"类型标注一律用语法标注"）。
-- **Version**: `config/version.txt` — auto-updated during test run (branch-date format).
-- **Sentinel**: `sentinel.py` wraps the server; exit code 205 or 52480 triggers restart. Also respects `xnote-reboot.txt` file.
-- **Migrations**: `xnote_migrate/` has numbered `upgrade_xxx.py` files for schema/data migration during version upgrades.
-- **Build step**: Run `scripts/build.py` to build CSS/JS bundles before production (referenced in code, file may not exist at root).
+- **版本**：`config/version.txt` —— 测试运行时自动更新（分支-日期格式）。
+- **守护进程（Sentinel）**：`sentinel.py` 包裹服务进程；退出码 205 或 52480 会触发重启，同时也会响应 `xnote-reboot.txt` 文件。
+- **数据迁移**：`xnote_migrate/` 下有按编号命名的 `upgrade_xxx.py` 文件，用于版本升级时的表结构/数据迁移。
+- **构建步骤**：上线前运行 `scripts/build.py` 构建 CSS/JS 打包文件（代码中有引用，该文件可能不在仓库根目录）。
 - **JS 语法兼容 ES3**: `static/js/` 下的运行时代码必须兼容 ES3 语法（只用 `var`、函数声明、`function` 表达式，不用 `let`/`const`/箭头函数/模板字符串/`class` 等 ES5+ 语法），以适配老旧浏览器/引擎。测试脚本（`tests/js/`）不受此限制，可使用现代 JS 语法。
 - **模板引擎导入**: 使用 `from xnote.core import xtemplate`，不要直接 `import xtemplate`（当前兼容但不推荐，后续可能移除顶层别名）。
 - **不要污染模板全局命名空间**: `xnote/core/xtemplate.py` 的 `NAMESPACE` 只保留跨页面通用的少数几项（`format_date`/`format_time`/`quote` 等），**不要为了某个模板/组件往里加工具函数**。需要用到的函数在使用处局部注入即可：组件内部的模板在 `render()` 里作为模板变量传入（如 `self._template.generate(add_url_param=add_url_param, ...)`），独立的 `.html` 模板用 `{% from xutils.textutil import add_url_param %}` 按需导入。
