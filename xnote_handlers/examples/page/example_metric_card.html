@@ -10,9 +10,7 @@
 </h3>
 <div class="card py-3 mb-0">
     <pre id="metric-code-basic" class="marked-code hide">{{code_basic}}</pre>
-    <div class="row metric-grid">
-        <div class="col-md-3 px-2 metric-grid-col">{% render card_basic %}</div>
-    </div>
+    {% render grid_basic %}
 </div>
 
 <h3 class="card-title">
@@ -21,11 +19,7 @@
 </h3>
 <div class="card py-3 mb-0">
     <pre id="metric-code-trend" class="marked-code hide">{{code_trend}}</pre>
-    <div class="row metric-grid">
-        <div class="col-md-3 px-2 metric-grid-col">{% render card_income %}</div>
-        <div class="col-md-3 px-2 metric-grid-col">{% render card_refund %}</div>
-        <div class="col-md-3 px-2 metric-grid-col">{% render card_product %}</div>
-    </div>
+    {% render grid_trend %}
 </div>
 
 <h3 class="card-title">
@@ -34,10 +28,7 @@
 </h3>
 <div class="card py-3 mb-0">
     <pre id="metric-code-link" class="marked-code hide">{{code_link}}</pre>
-    <div class="row metric-grid">
-        <div class="col-md-3 px-2 metric-grid-col">{% render card_warn %}</div>
-        <div class="col-md-3 px-2 metric-grid-col">{% render card_plain %}</div>
-    </div>
+    {% render grid_link %}
 </div>
 
 <h3 class="card-title">
@@ -46,11 +37,7 @@
 </h3>
 <div class="card py-3 mb-0">
     <pre id="metric-code-grid" class="marked-code hide">{{code_grid}}</pre>
-    <div class="row metric-grid">
-        {% for card in grid_cards %}
-        <div class="col-md-3 px-2 metric-grid-col">{% render card %}</div>
-        {% end %}
-    </div>
+    {% render grid_multi %}
 </div>
 
 <h3 class="card-title">
@@ -59,11 +46,7 @@
 </h3>
 <div class="card py-3 mb-0">
     <pre id="metric-code-lite" class="marked-code hide">{{code_lite}}</pre>
-    <div class="metric-lite-grid">
-        {% for card in lite_cards %}
-        <div class="metric-lite-col">{% render card %}</div>
-        {% end %}
-    </div>
+    {% render grid_lite %}
 </div>
 
 {% include examples/page/example_script.html %}

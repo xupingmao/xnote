@@ -4,7 +4,7 @@ from xutils import Storage
 from xnote.core import xauth
 from xnote.core import xmanager
 from xnote.core import xtemplate
-from xnote.webui import MetricCard, MetricCardLite
+from xnote.webui import MetricCard, MetricCardLite, MetricGrid
 from xnote_handlers.config import LinkConfig
 from .example_nav import get_example_tab
 
@@ -30,28 +30,28 @@ CODE_LINK = """MetricCard(title="库存预警", value=12, unit="个 SKU", trend=
            href="/examples/metric_card", link_text="查看明细")
 """
 
-CODE_GRID = """# 多张卡片放进同一个 .metric-grid, 每行 4 张, 8 张自动排成两行
-cards = [
-    MetricCard(title="今日订单", value=1280, unit="单", trend=8.2,
-               icon="fa fa-shopping-cart"),
-    MetricCard(title="本月收入", value="¥ 86,420", trend=12.5,
-               icon="fa fa-line-chart", tone="success"),
-    # ...更多卡片
-]
-# 模板: {% for card in cards %}<div class="col-md-3 px-2 metric-grid-col">{% render card %}</div>{% end %}
+CODE_GRID = """from xnote.webui import MetricCard, MetricGrid
+
+# MetricGrid 封装栅格，省去手写包裹 div
+grid = MetricGrid()
+grid.add_cards([
+    MetricCard(title="今日订单", value=1280, unit="单", trend=8.2),
+    MetricCard(title="本月收入", value="86,420", trend=12.5, tone="success"),
+    # ...更多卡片，8 张自动排成两行，每行 4 张
+])
+# 页面模板里用: {% render grid %}
 """
 
-CODE_LITE = """from xnote.webui import MetricCardLite
+CODE_LITE = """from xnote.webui import MetricCardLite, MetricGrid
 
 # 简洁版：只展示标题 + 数值，移动端一行 4 张
-MetricCardLite(title="今日订单", value=1280, href="/note/create")
-MetricCardLite(title="本月收入", value="86,420", tone="success",
-               onclick="xnote.alert('本月收入')")
-
-# 模板：放进 .metric-lite-grid 容器，每张包一层 .metric-lite-col
-# <div class="metric-lite-grid">
-#   {% for card in lite_cards %}<div class="metric-lite-col">{% render card %}</div>{% end %}
-# </div>
+grid = MetricGrid(lite=True)
+grid.add_cards([
+    MetricCardLite(title="今日订单", value=1280, href="/note/create"),
+    MetricCardLite(title="本月收入", value="86,420", tone="success",
+                   onclick="xnote.alert('本月收入')"),
+])
+# 页面模板里用: {% render grid %}
 """
 
 
@@ -126,6 +126,14 @@ class MetricCardExampleHandler:
                            href="/examples/metric_card"),
             MetricCardLite(title="服务可用率", value="99.9%"),
         ]
+
+        # 用 MetricGrid 封装栅格，模板里只需 {% render grid %}
+        kw.grid_basic = MetricGrid().add_card(kw.card_basic)
+        kw.grid_trend = MetricGrid().add_cards(
+            [kw.card_income, kw.card_refund, kw.card_product])
+        kw.grid_link = MetricGrid().add_cards([kw.card_warn, kw.card_plain])
+        kw.grid_multi = MetricGrid().add_cards(kw.grid_cards)
+        kw.grid_lite = MetricGrid(lite=True).add_cards(kw.lite_cards)
 
         kw.code_basic = CODE_BASIC
         kw.code_trend = CODE_TREND
