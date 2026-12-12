@@ -16,6 +16,20 @@ HIDE_EXT_LIST = [
     ".bak"
 ]
 
+def is_public_path(path):
+    """判断是否允许游客预览的公开文档路径（path 需为已解析的绝对路径）。
+
+    预览接口本身设计为公开访问（如 /code/wiki/README.md 关于页），
+    因此不能用登录校验兜底，必须限制可读路径，避免任意文件读漏洞。
+    """
+    docs_dir = xconfig.resolve_config_path("./docs")
+    readme_path = xconfig.resolve_config_path("./README.md")
+    if fsutil.is_parent_dir(docs_dir, path):
+        return True
+    if os.path.abspath(path) == os.path.abspath(readme_path):
+        return True
+    return False
+
 def check_resource(path):
     if xutils.is_img_file(path):
         if fsutil.is_parent_dir("./docs", path):
@@ -80,6 +94,11 @@ class PreviewHandler:
         basename = os.path.basename(path)
         path = xconfig.resolve_config_path(path)
         path = xutils.get_real_path(path)
+
+        # 公开文档（README.md、docs 目录）允许游客访问，其余路径必须登录
+        if not is_public_path(path):
+            xauth.check_login("admin")
+
         kw = Storage()
 
         if os.path.isfile(path):
