@@ -14,6 +14,7 @@ import os
 import xutils
 from xnote.core import xtemplate
 from xnote.core import xconfig
+from xnote.core import xauth
 from xutils import textutil
 from xutils import xhtml_escape, Storage
 from typing import List
@@ -113,7 +114,7 @@ def code_find(text:str, key:str, blacklist_str="", ignore_case=True):
     >>> find("yes", "")
     []
     """
-    result = []
+    result: List[LineInfo] = []
     lineno = 1
     if key == "":
         return result
@@ -238,6 +239,8 @@ class FileSearch:
 
 class handler:
     """analyze code"""
+
+    @xauth.login_required("admin")
     def GET(self):
         ignore_case = xutils.get_argument("ignore_case", "off")
         recursive   = xutils.get_argument("recursive", "off")
